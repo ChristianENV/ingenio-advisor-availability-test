@@ -1,4 +1,5 @@
 import type { ChannelAvailability, AdvisorPresence } from "../../domain/models/availability"
+import type { AdvisorRefreshIntervalMs } from "../advisor-refresh-interval"
 
 export type AdvisorDirectoryItemDto = Readonly<{
   id: string
@@ -16,6 +17,6 @@ export type AdvisorDirectoryDto = Readonly<{
   data: readonly AdvisorDirectoryItemDto[]
   meta: Readonly<{
     generatedAt: string
-    refreshIntervalMs: 30000
+    refreshIntervalMs: AdvisorRefreshIntervalMs
   }>
 }>

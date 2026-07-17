@@ -1,7 +1,7 @@
 import {
   advisorDirectoryErrorSchema,
   advisorDirectoryResponseSchema,
-} from "@/features/advisors/infrastructure/http/advisor-directory.schemas"
+} from "@/features/advisors/contracts/advisor-directory.contract"
 import { createAdvisorDirectoryQuery } from "@/features/advisors/infrastructure/composition/create-advisor-directory-query"
 
 export const runtime = "nodejs"

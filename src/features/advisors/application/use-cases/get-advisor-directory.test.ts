@@ -5,6 +5,7 @@ import { createAvailabilitySnapshot } from "../../domain/models/availability"
 import type { AdvisorRepository } from "../ports/advisor-repository"
 import type { AvailabilityProvider } from "../ports/availability-provider"
 import type { Clock } from "../ports/clock"
+import { ADVISOR_REFRESH_INTERVAL_MS } from "../advisor-refresh-interval"
 import { createGetAdvisorDirectory } from "./get-advisor-directory"
 
 function createAdvisorFixture(
@@ -67,7 +68,7 @@ describe("createGetAdvisorDirectory", () => {
     expect(snapshotRequest).toEqual({ count: 2, at: observedAt })
     expect(result.data.map((item) => item.id)).toEqual(["1", "2"])
     expect(result.meta.generatedAt).toBe(observedAt.toISOString())
-    expect(result.meta.refreshIntervalMs).toBe(30_000)
+    expect(result.meta.refreshIntervalMs).toBe(ADVISOR_REFRESH_INTERVAL_MS)
   })
 
   it("joins snapshots by advisorId rather than array index", async () => {
@@ -237,6 +238,6 @@ describe("createGetAdvisorDirectory", () => {
     const result = await getDirectory()
 
     expect(result.data).toEqual([])
-    expect(result.meta.refreshIntervalMs).toBe(30_000)
+    expect(result.meta.refreshIntervalMs).toBe(ADVISOR_REFRESH_INTERVAL_MS)
   })
 })

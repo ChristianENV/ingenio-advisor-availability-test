@@ -1,8 +1,8 @@
 # Advisor Availability
 
-Responsive advisor directory built with Next.js. The UI shows presence, per-channel availability, search, and presence filters. Server-side data for evaluation comes from a committed read-only SQLite database and a thin BFF route; availability snapshots refresh on 30-second buckets.
+Responsive advisor directory built with Next.js. The UI shows presence, per-channel availability, search, and presence filters. Server-side data comes from a committed read-only SQLite database and a thin BFF route; availability snapshots refresh on 30-second buckets.
 
-The home page still renders **preview fixtures** for advisors and live status. Client fetching, TanStack Query, and polling will replace fixtures in a later phase.
+The home page loads advisor data through **TanStack Query**: the Server Component prefetches from SQLite, hydrates the client cache via `HydrationBoundary`, and the browser polls **`GET /api/advisors`** every 30 seconds when data is stale. Preview fixtures are no longer used at runtime.
 
 ## Requirements
 
@@ -24,7 +24,7 @@ pnpm db:seed
 pnpm dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) for the directory UI (fixtures).
+Open [http://localhost:3000](http://localhost:3000) for the live advisor directory.
 
 ## API
 
@@ -39,6 +39,13 @@ Example (production server after `pnpm build && pnpm start`):
 ```bash
 curl -s http://localhost:3000/api/advisors
 ```
+
+## Client data flow
+
+1. **Prefetch (server):** `page.tsx` calls `connection()`, prefetches the directory query from SQLite, and dehydrates the cache.
+2. **Hydration (client):** `HydrationBoundary` restores the same query key so the first paint does not show a loading flash when prefetch succeeds.
+3. **Polling (client):** TanStack Query refetches on the interval from `meta.refreshIntervalMs` (30 seconds), on window focus when stale, and on reconnect — with `AbortSignal` passed through to `fetch`.
+4. **Presentation:** A ViewModel maps BFF items to display-ready cards; search and presence filters stay local to the loaded roster.
 
 ## Quality commands
 

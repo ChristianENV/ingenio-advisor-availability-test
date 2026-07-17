@@ -12,7 +12,7 @@ The application:
 - Shows **Online** and **Offline** presence.
 - Shows **Call** and **Chat** availability independently.
 - Supports advisor search and presence filtering.
-- Refreshes availability every 30 seconds once client integration is complete.
+- Refreshes availability every 30 seconds via TanStack Query polling on the BFF.
 - Demonstrates maintainable frontend architecture, correct React hooks, Next.js knowledge, performance, accessibility, testing, and scalability.
 
 ## Current external constraint
@@ -83,16 +83,16 @@ Features target `develop`. Releases merge to `main` and back to `develop`.
 
 ## Delivery phases
 
-| Phase | Status   | Branch                            | Deliverables (summary)                                                                                |
-| ----- | -------- | --------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| 0     | Complete | —                                 | Next.js scaffold, TypeScript, Tailwind, ESLint, pnpm, branches                                        |
-| 1     | Complete | `feature/advisor-ui`              | Responsive directory, 12 preview advisors, presence, search/filters, themes, states, a11y foundations |
-| 1.5   | Complete | `chore/project-quality`           | Prettier, GitHub Actions, PR template, this roadmap                                                   |
-| 2     | Complete | `feature/advisor-data-foundation` | Domain, use cases, read-only SQLite, seed, deterministic availability, `GET /api/advisors`, Zod BFF   |
-| 2.1   | Complete | `test/advisor-data-foundation`    | Vitest server tests, schema/BFF integration, `pnpm test:ci` in Quality Checks                         |
-| 4     | **Next** | `feature/advisor-integration`     | TanStack Query, polling, ViewModel wiring, fixture replacement, abort signals                         |
-| 5     | Planned  | —                                 | WCAG review, automated a11y, React component tests, Playwright E2E                                    |
-| 6     | Planned  | `release/1.0.0`                   | Performance, README polish, release tag `v1.0.0`                                                      |
+| Phase | Status   | Branch                              | Deliverables (summary)                                                                                |
+| ----- | -------- | ----------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| 0     | Complete | —                                   | Next.js scaffold, TypeScript, Tailwind, ESLint, pnpm, branches                                        |
+| 1     | Complete | `feature/advisor-ui`                | Responsive directory, 12 preview advisors, presence, search/filters, themes, states, a11y foundations |
+| 1.5   | Complete | `chore/project-quality`             | Prettier, GitHub Actions, PR template, this roadmap                                                   |
+| 2     | Complete | `feature/advisor-data-foundation`   | Domain, use cases, read-only SQLite, seed, deterministic availability, `GET /api/advisors`, Zod BFF   |
+| 2.1   | Complete | `test/advisor-data-foundation`      | Vitest server tests, schema/BFF integration, `pnpm test:ci` in Quality Checks                         |
+| 4     | Complete | `feature/advisor-query-integration` | TanStack Query, server prefetch/hydration, ViewModel, polling, fixture removal, network UI states     |
+| 5     | **Next** | —                                   | WCAG review, automated a11y, React component tests, Playwright E2E                                    |
+| 6     | Planned  | `release/1.0.0`                     | Performance, README polish, release tag `v1.0.0`                                                      |
 
 ### Phase 0 — Project baseline
 
@@ -175,24 +175,27 @@ Features target `develop`. Releases merge to `main` and back to `develop`.
 
 ### Phase 4 — Client integration
 
-**Status:** Next
+**Status:** Complete
 
-**Branch:** `feature/advisor-integration` (planned)
+**Branch:** `feature/advisor-query-integration`
 
-- [ ] TanStack Query provider
-- [ ] Initial Server Component data where appropriate
-- [ ] ViewModel integration replacing fixtures
-- [ ] 30-second polling
-- [ ] Search and presence filters on client data
-- [ ] Previous-data retention on background refresh
-- [ ] Refresh and error behavior
-- [ ] `AbortSignal` propagation
+- [x] TanStack Query provider and per-request server `QueryClient`
+- [x] Server Component prefetch and `HydrationBoundary` hydration
+- [x] Shared Zod contract and query key between server and client
+- [x] ViewModel integration replacing runtime fixtures
+- [x] 30-second polling from `meta.refreshIntervalMs`
+- [x] Search and presence filters on client data
+- [x] Previous-data retention on background refresh and refetch errors
+- [x] Initial, refresh, background-error, empty, and no-results UI states
+- [x] `AbortSignal` propagation on client fetch
 
-**Acceptance:** UI reflects API data with polling; filters remain client-side on the loaded set unless product rules change.
+**Acceptance:** UI reflects API/SQLite-backed data with polling; filters remain client-side on the loaded set.
+
+**Non-goal:** Real call or chat connectivity — action buttons remain presentation boundaries only.
 
 ### Phase 5 — Accessibility and broader testing
 
-**Status:** Planned
+**Status:** Next
 
 - [ ] WCAG 2.2 AA review
 - [ ] Keyboard-only navigation verification

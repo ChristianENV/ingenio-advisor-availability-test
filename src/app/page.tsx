@@ -1,42 +1,39 @@
-"use client"
+import { connection } from "next/server"
+import { HydrationBoundary, dehydrate } from "@tanstack/react-query"
 
-import { previewAdvisors } from "@/features/advisors/presentation/fixtures/preview-advisors"
-import { AdvisorDirectoryView } from "@/features/advisors/presentation/components/advisor-directory-view"
-import { useAdvisorDirectoryControls } from "@/features/advisors/presentation/view-models/use-advisor-directory-controls"
+import { ADVISOR_REFRESH_INTERVAL_MS } from "@/features/advisors/application/advisor-refresh-interval"
+import { prefetchAdvisorDirectory } from "@/features/advisors/infrastructure/server/prefetch-advisor-directory"
+import { AdvisorDirectoryContainer } from "@/features/advisors/presentation/containers/advisor-directory-container"
+import { advisorDirectoryQueryKey } from "@/features/advisors/presentation/queries/advisor-directory-query-key"
+import { getQueryClient } from "@/lib/react-query/get-query-client"
 
 /**
- * Preview composition: fixtures → local controls → pure View.
- * A later feature can replace fixtures with TanStack Query without rewriting Views.
+ * Server Component entry for the advisor directory.
+ *
+ * `connection()` opts the route out of prerendering: the synchronous
+ * `better-sqlite3` driver and time-based availability must run per request so
+ * the build never captures a stale snapshot.
+ *
+ * A fresh per-request QueryClient prefetches the directory through the existing
+ * composition, then the dehydrated cache is handed to the client via
+ * `HydrationBoundary`. If the prefetch throws, `prefetchQuery` swallows the
+ * error (it does not rethrow), so the container still renders and the client
+ * HTTP query can retry `/api/advisors`.
  */
-export default function HomePage() {
-  const {
-    searchQuery,
-    setSearchQuery,
-    presenceFilter,
-    setPresenceFilter,
-    filteredAdvisors,
-    filterCounts,
-    hasActiveFilters,
-    clearSearch,
-    clearAllFilters,
-    totalCount,
-  } = useAdvisorDirectoryControls(previewAdvisors)
+export default async function HomePage() {
+  await connection()
+
+  const queryClient = getQueryClient()
+
+  await queryClient.prefetchQuery({
+    queryKey: advisorDirectoryQueryKey,
+    queryFn: prefetchAdvisorDirectory,
+    staleTime: ADVISOR_REFRESH_INTERVAL_MS,
+  })
 
   return (
-    <AdvisorDirectoryView
-      status="ready"
-      advisors={filteredAdvisors}
-      totalCount={totalCount}
-      isRefreshing={false}
-      lastUpdatedLabel="Updated just now"
-      searchQuery={searchQuery}
-      onSearchQueryChange={setSearchQuery}
-      onClearSearch={clearSearch}
-      presenceFilter={presenceFilter}
-      onPresenceFilterChange={setPresenceFilter}
-      filterCounts={filterCounts}
-      hasActiveFilters={hasActiveFilters}
-      onClearFilters={clearAllFilters}
-    />
+    <HydrationBoundary state={dehydrate(queryClient)}>
+      <AdvisorDirectoryContainer />
+    </HydrationBoundary>
   )
 }
