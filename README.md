@@ -46,10 +46,16 @@ curl -s http://localhost:3000/api/advisors
 pnpm format:check
 pnpm lint
 pnpm typecheck
+pnpm test
+pnpm test:ci
 pnpm build
 ```
 
-CI runs the same checks on pushes and pull requests to `main` and `develop`. Automated tests are planned; they are not part of the current quality gate.
+`pnpm test` runs Vitest in watch mode for server-side modules (domain, application, infrastructure, BFF).
+
+`pnpm test:ci` runs the suite once with V8 coverage (`coverage/` is gitignored; reports are informational with no enforced threshold).
+
+CI runs format, lint, typecheck, `test:ci`, and build on pushes and pull requests to `main` and `develop`.
 
 ## Architecture
 

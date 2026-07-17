@@ -89,9 +89,9 @@ Features target `develop`. Releases merge to `main` and back to `develop`.
 | 1     | Complete | `feature/advisor-ui`              | Responsive directory, 12 preview advisors, presence, search/filters, themes, states, a11y foundations |
 | 1.5   | Complete | `chore/project-quality`           | Prettier, GitHub Actions, PR template, this roadmap                                                   |
 | 2     | Complete | `feature/advisor-data-foundation` | Domain, use cases, read-only SQLite, seed, deterministic availability, `GET /api/advisors`, Zod BFF   |
-| 2.1   | **Next** | —                                 | Vitest, domain unit tests, schema/BFF integration tests for the data foundation                       |
-| 4     | Planned  | `feature/advisor-integration`     | TanStack Query, polling, ViewModel wiring, fixture replacement, abort signals                         |
-| 5     | Planned  | —                                 | WCAG review, automated a11y, component/e2e tests, CI `test:ci` gate                                   |
+| 2.1   | Complete | `test/advisor-data-foundation`    | Vitest server tests, schema/BFF integration, `pnpm test:ci` in Quality Checks                         |
+| 4     | **Next** | `feature/advisor-integration`     | TanStack Query, polling, ViewModel wiring, fixture replacement, abort signals                         |
+| 5     | Planned  | —                                 | WCAG review, automated a11y, React component tests, Playwright E2E                                    |
 | 6     | Planned  | `release/1.0.0`                   | Performance, README polish, release tag `v1.0.0`                                                      |
 
 ### Phase 0 — Project baseline
@@ -134,7 +134,7 @@ Features target `develop`. Releases merge to `main` and back to `develop`.
 - [x] Pull request template
 - [x] Project roadmap (`docs/ROADMAP.md`)
 
-**Acceptance:** CI runs format, lint, typecheck, and build on pushes and pull requests to `develop` and `main`. Automated test execution in CI is planned for Phase 2.1 and Phase 5.
+**Acceptance:** CI runs format, lint, typecheck, tests, and build on pushes and pull requests to `develop` and `main`.
 
 ### Phase 2 — Advisor data foundation
 
@@ -154,27 +154,30 @@ Features target `develop`. Releases merge to `main` and back to `develop`.
 
 **Acceptance:** `GET /api/advisors` returns validated JSON from read-only SQLite; domain and application stay free of React, Next.js, Zod, and SQLite imports. Presentation still uses fixtures.
 
-### Phase 2.1 — Data foundation testing
+### Phase 2.1 — Server testing foundation
 
-**Status:** Next
+**Status:** Complete
 
-**Branch:** TBD (follows merge of `feature/advisor-data-foundation`)
+**Branch:** `test/advisor-data-foundation` (targets `develop`)
 
-- [ ] Vitest and `test` / `test:ci` scripts
-- [ ] Domain unit tests (entities, money, availability invariants)
-- [ ] Zod schema tests for the public BFF contract
-- [ ] Route Handler integration tests against seeded SQLite
-- [ ] Optional: extend Quality Checks workflow with `pnpm test:ci`
+- [x] Vitest and `test` / `test:ci` scripts
+- [x] Domain unit tests (entities, money, availability invariants)
+- [x] Application use case tests with port fakes
+- [x] Deterministic availability provider tests (fixed instants, no fake timers)
+- [x] Zod schema tests for the public BFF contract
+- [x] SQLite read-only integration tests against committed `data/advisors.sqlite`
+- [x] Route Handler integration test for `GET /api/advisors`
+- [x] Quality Checks workflow runs `pnpm test:ci` (coverage is reported; no global threshold)
 
-**Acceptance:** Critical domain and BFF paths covered; tests run locally and in CI without flaking on 30-second buckets (inject clock / fixed time).
+**Acceptance:** Server-side domain, application, infrastructure, and BFF paths covered; CI runs the real suite without flaking on 30-second buckets.
 
 **Deferred from original Phase 3 plan:** `GET /api/advisors/:id/availability` — not required while the directory endpoint returns full channel state per advisor.
 
 ### Phase 4 — Client integration
 
-**Status:** Planned
+**Status:** Next
 
-**Branch:** `feature/advisor-integration`
+**Branch:** `feature/advisor-integration` (planned)
 
 - [ ] TanStack Query provider
 - [ ] Initial Server Component data where appropriate
@@ -187,7 +190,7 @@ Features target `develop`. Releases merge to `main` and back to `develop`.
 
 **Acceptance:** UI reflects API data with polling; filters remain client-side on the loaded set unless product rules change.
 
-### Phase 5 — Accessibility and testing
+### Phase 5 — Accessibility and broader testing
 
 **Status:** Planned
 
@@ -198,12 +201,11 @@ Features target `develop`. Releases merge to `main` and back to `develop`.
 - [ ] Live regions for dynamic updates
 - [ ] Reduced motion verification
 - [ ] axe automated checks in CI where practical
-- [ ] Unit, component, integration, and polling tests (fake timers)
+- [ ] React component tests (React Testing Library)
+- [ ] Client polling and ViewModel tests (fake timers)
 - [ ] One Playwright smoke flow
-- [ ] Add `test` and `test:ci` scripts (`vitest` / `vitest run`)
-- [ ] Add `pnpm test:ci` to the Quality Checks workflow
 
-**Acceptance:** `test:ci` becomes a required gate in GitHub Actions; critical paths covered by automated tests.
+**Acceptance:** Component and E2E coverage for critical UI paths; accessibility evidence for release scope. Server tests remain the existing `pnpm test:ci` gate.
 
 ### Phase 6 — Performance and release
 
@@ -259,7 +261,7 @@ Stable error body: `{ error: { code, message } }` (e.g. `ADVISOR_DIRECTORY_UNAVA
 | Client              | Polling, refetch failure, and stale-data retention |
 | E2E                 | One Playwright smoke flow for directory happy path |
 
-Phase 5 will add `test` and `test:ci` scripts and extend the **Quality Checks** workflow to run `pnpm test:ci` as a required gate.
+Server-side layers (domain through BFF) are covered by Vitest in Phase 2.1. Phase 5 adds presentation, client polling, E2E, and accessibility automation.
 
 ## Quality gates
 
@@ -268,8 +270,8 @@ Every pull request must pass:
 - Prettier (`pnpm format:check`)
 - ESLint (`pnpm lint`)
 - TypeScript (`pnpm typecheck`)
+- Tests (`pnpm test:ci`) — server suite with informational coverage; no enforced threshold
 - Production build (`pnpm build`)
-- Tests (`pnpm test:ci`) — planned for Phase 5; not executed in CI until the test suite and workflow step exist
 - Accessibility review when UI behavior changes
 
 ## Performance principles
