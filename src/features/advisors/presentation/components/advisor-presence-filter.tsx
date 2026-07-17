@@ -36,7 +36,7 @@ export function AdvisorPresenceFilterControl({
     <div
       role="group"
       aria-label="Filter advisors by presence"
-      className="grid w-full grid-cols-3 gap-1 rounded-xl border border-hairline bg-canvas p-1 sm:inline-grid sm:w-auto"
+      className="border-hairline bg-canvas grid w-full grid-cols-3 gap-1 rounded-xl border p-1 sm:inline-grid sm:w-auto"
     >
       {OPTIONS.map((option) => {
         const selected = value === option.value
@@ -49,19 +49,17 @@ export function AdvisorPresenceFilterControl({
             onClick={() => onChange(option.value)}
             className={cn(
               "inline-flex min-w-0 items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-semibold transition-colors outline-none sm:px-3 sm:text-sm",
-              "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-canvas",
+              "focus-visible:ring-ring focus-visible:ring-offset-canvas focus-visible:ring-2 focus-visible:ring-offset-2",
               selected
-                ? "bg-surface text-ink shadow-sm ring-1 ring-hairline"
+                ? "bg-surface text-ink ring-hairline shadow-sm ring-1"
                 : "text-muted-ink hover:bg-surface/70 hover:text-ink",
             )}
           >
             <span className="truncate">{option.label}</span>
             <span
               className={cn(
-                "tabular-nums rounded-full px-1.5 py-0.5 text-[0.6875rem]",
-                selected
-                  ? "bg-teal-soft text-teal-deep"
-                  : "bg-disabled-surface text-disabled-ink",
+                "rounded-full px-1.5 py-0.5 text-[0.6875rem] tabular-nums",
+                selected ? "bg-teal-soft text-teal-deep" : "bg-disabled-surface text-disabled-ink",
               )}
             >
               {count}

@@ -44,7 +44,7 @@ export function AdvisorDirectoryToolbar({
           Search advisors by name
         </label>
         <Search
-          className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-ink"
+          className="text-muted-ink pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2"
           aria-hidden="true"
         />
         <Input
@@ -55,14 +55,14 @@ export function AdvisorDirectoryToolbar({
           onKeyDown={handleSearchKeyDown}
           placeholder="Search advisors"
           autoComplete="off"
-          className="h-11 w-full border-hairline bg-surface pr-10 pl-10 text-ink placeholder:text-muted-ink focus-visible:ring-teal/40"
+          className="border-hairline bg-surface text-ink placeholder:text-muted-ink focus-visible:ring-teal/40 h-11 w-full pr-10 pl-10"
         />
         {searchQuery.length > 0 ? (
           <button
             type="button"
             onClick={onClearSearch}
             aria-label="Clear search"
-            className="absolute top-1/2 right-2 inline-flex size-8 -translate-y-1/2 items-center justify-center rounded-md text-muted-ink outline-none hover:bg-canvas hover:text-ink focus-visible:ring-2 focus-visible:ring-ring"
+            className="text-muted-ink hover:bg-canvas hover:text-ink focus-visible:ring-ring absolute top-1/2 right-2 inline-flex size-8 -translate-y-1/2 items-center justify-center rounded-md outline-none focus-visible:ring-2"
           >
             <X className="size-4" aria-hidden="true" />
           </button>

@@ -4,7 +4,7 @@ type AdvisorListSkeletonProps = {
 
 export function AdvisorListSkeleton({ rows = 4 }: AdvisorListSkeletonProps) {
   return (
-    <ul aria-hidden="true" className="divide-y divide-hairline">
+    <ul aria-hidden="true" className="divide-hairline divide-y">
       {Array.from({ length: rows }).map((_, index) => (
         <li key={index} className="advisor-row px-4 py-5 sm:px-5 md:px-6 md:py-6">
           <div className="advisor-row__avatar">

@@ -29,17 +29,20 @@ function subscribe() {
  */
 export function ThemeToggle() {
   const { theme, setTheme, resolvedTheme } = useTheme()
-  const mounted = useSyncExternalStore(subscribe, () => true, () => false)
+  const mounted = useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false,
+  )
 
   const current = themes.find((entry) => entry.value === theme) ?? themes[2]
-  const TriggerIcon =
-    !mounted
+  const TriggerIcon = !mounted
+    ? Monitor
+    : theme === "system"
       ? Monitor
-      : theme === "system"
-        ? Monitor
-        : resolvedTheme === "dark"
-          ? Moon
-          : Sun
+      : resolvedTheme === "dark"
+        ? Moon
+        : Sun
 
   return (
     <DropdownMenu>
@@ -49,8 +52,8 @@ export function ThemeToggle() {
           variant="outline"
           size="icon"
           className={cn(
-            "size-9 shrink-0 border-white/15 bg-white/5 text-header-foreground",
-            "hover:bg-white/10 hover:text-header-foreground",
+            "text-header-foreground size-9 shrink-0 border-white/15 bg-white/5",
+            "hover:text-header-foreground hover:bg-white/10",
             "focus-visible:ring-teal-bright/60 focus-visible:ring-offset-0",
           )}
           aria-label={`Theme: ${current.label}. Change color theme`}
@@ -71,9 +74,7 @@ export function ThemeToggle() {
               <Icon className="size-4" aria-hidden="true" />
               <span>{label}</span>
               {selected ? (
-                <span className="ml-auto text-xs text-muted-foreground">
-                  Selected
-                </span>
+                <span className="text-muted-foreground ml-auto text-xs">Selected</span>
               ) : null}
             </DropdownMenuItem>
           )

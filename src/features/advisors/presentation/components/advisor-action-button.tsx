@@ -37,15 +37,14 @@ export function AdvisorActionButton({
       className={cn(
         "inline-flex h-12 min-w-0 items-center justify-center gap-2 rounded-xl px-3 text-[0.75rem] font-semibold tracking-wide uppercase sm:min-w-[7.5rem] sm:px-4 sm:text-[0.8125rem]",
         "transition-[background-color,color,box-shadow,transform] duration-150 outline-none",
-        "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface",
-        disabled &&
-          "cursor-not-allowed bg-disabled-surface text-disabled-ink shadow-none",
+        "focus-visible:ring-ring focus-visible:ring-offset-surface focus-visible:ring-2 focus-visible:ring-offset-2",
+        disabled && "bg-disabled-surface text-disabled-ink cursor-not-allowed shadow-none",
         !disabled &&
           tone === "primary" &&
-          "bg-teal text-white shadow-sm shadow-teal/25 hover:bg-teal-deep active:translate-y-px dark:text-primary-foreground",
+          "bg-teal shadow-teal/25 hover:bg-teal-deep dark:text-primary-foreground text-white shadow-sm active:translate-y-px",
         !disabled &&
           tone === "secondary" &&
-          "border border-teal/35 bg-teal-soft text-teal-deep hover:border-teal/60 hover:bg-teal/12 active:translate-y-px",
+          "border-teal/35 bg-teal-soft text-teal-deep hover:border-teal/60 hover:bg-teal/12 border active:translate-y-px",
       )}
     >
       <Icon className="size-[1.15rem] shrink-0" aria-hidden="true" />

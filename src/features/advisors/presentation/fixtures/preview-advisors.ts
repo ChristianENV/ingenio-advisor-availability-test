@@ -1,10 +1,7 @@
 import type { AdvisorCardViewProps } from "../types/advisor-view"
 
 function offlineAdvisor(
-  partial: Pick<
-    AdvisorCardViewProps,
-    "id" | "name" | "avatar" | "rateAmountLabel"
-  >,
+  partial: Pick<AdvisorCardViewProps, "id" | "name" | "avatar" | "rateAmountLabel">,
 ): AdvisorCardViewProps {
   return {
     ...partial,

@@ -1,7 +1,4 @@
-import type {
-  AdvisorCardViewProps,
-  AdvisorListStatus,
-} from "../types/advisor-view"
+import type { AdvisorCardViewProps, AdvisorListStatus } from "../types/advisor-view"
 import { AdvisorCardView } from "./advisor-card-view"
 import { AdvisorListEmptyState } from "./advisor-list-empty-state"
 import { AdvisorListErrorState } from "./advisor-list-error-state"
@@ -31,7 +28,7 @@ export function AdvisorListView({
   onRetry,
 }: AdvisorListViewProps) {
   return (
-    <div className="overflow-hidden rounded-2xl border border-hairline bg-surface shadow-sm shadow-black/[0.03] dark:shadow-black/30">
+    <div className="border-hairline bg-surface overflow-hidden rounded-2xl border shadow-sm shadow-black/[0.03] dark:shadow-black/30">
       {status === "loading" ? (
         <AdvisorListSkeleton />
       ) : status === "error" ? (
@@ -43,7 +40,7 @@ export function AdvisorListView({
       ) : advisors.length === 0 ? (
         <AdvisorListEmptyState />
       ) : (
-        <ul className="divide-y divide-hairline">
+        <ul className="divide-hairline divide-y">
           {advisors.map((advisor) => (
             <li key={advisor.id}>
               <AdvisorCardView
