@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest"
 
 import { GET } from "./route"
-import { advisorDirectoryResponseSchema } from "@/features/advisors/infrastructure/http/advisor-directory.schemas"
+import { ADVISOR_REFRESH_INTERVAL_MS } from "@/features/advisors/application/advisor-refresh-interval"
+import { advisorDirectoryResponseSchema } from "@/features/advisors/contracts/advisor-directory.contract"
 
 describe("GET /api/advisors", () => {
   it("returns a validated no-store JSON directory", async () => {
@@ -15,7 +16,7 @@ describe("GET /api/advisors", () => {
     const parsed = advisorDirectoryResponseSchema.parse(body)
 
     expect(parsed.data).toHaveLength(12)
-    expect(parsed.meta.refreshIntervalMs).toBe(30_000)
+    expect(parsed.meta.refreshIntervalMs).toBe(ADVISOR_REFRESH_INTERVAL_MS)
 
     for (const advisor of parsed.data) {
       if (advisor.presence === "offline") {

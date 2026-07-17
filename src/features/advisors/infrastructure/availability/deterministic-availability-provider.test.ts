@@ -2,9 +2,8 @@ import { describe, expect, it } from "vitest"
 
 import { createAdvisor } from "../../domain/entities/advisor"
 import type { Advisor } from "../../domain/entities/advisor"
+import { ADVISOR_REFRESH_INTERVAL_MS } from "../../application/advisor-refresh-interval"
 import { createDeterministicAvailabilityProvider } from "./deterministic-availability-provider"
-
-const BUCKET_MS = 30_000
 
 function createRoster(): Advisor[] {
   return [
@@ -116,7 +115,7 @@ describe("createDeterministicAvailabilityProvider", () => {
     const first = await provider.getSnapshots(roster, bucketStart)
     const second = await provider.getSnapshots(
       roster,
-      new Date(bucketStart.getTime() + BUCKET_MS - 1),
+      new Date(bucketStart.getTime() + ADVISOR_REFRESH_INTERVAL_MS - 1),
     )
 
     expect(summarize(first)).toEqual(summarize(second))
@@ -126,7 +125,7 @@ describe("createDeterministicAvailabilityProvider", () => {
     const inside = await provider.getSnapshots(roster, bucketStart)
     const nextBucket = await provider.getSnapshots(
       roster,
-      new Date(bucketStart.getTime() + BUCKET_MS),
+      new Date(bucketStart.getTime() + ADVISOR_REFRESH_INTERVAL_MS),
     )
 
     expect(summarize(inside)).not.toEqual(summarize(nextBucket))
@@ -135,7 +134,10 @@ describe("createDeterministicAvailabilityProvider", () => {
   it("can change at least one advisor when the bucket advances", async () => {
     const current = summarize(await provider.getSnapshots(roster, bucketStart))
     const next = summarize(
-      await provider.getSnapshots(roster, new Date(bucketStart.getTime() + BUCKET_MS)),
+      await provider.getSnapshots(
+        roster,
+        new Date(bucketStart.getTime() + ADVISOR_REFRESH_INTERVAL_MS),
+      ),
     )
 
     const changed = current.some((snapshot, index) => {
@@ -161,7 +163,7 @@ describe("createDeterministicAvailabilityProvider", () => {
     for (let offset = 0; offset < 16; offset += 1) {
       const snapshots = await provider.getSnapshots(
         roster,
-        new Date(bucketStart.getTime() + offset * BUCKET_MS),
+        new Date(bucketStart.getTime() + offset * ADVISOR_REFRESH_INTERVAL_MS),
       )
       const online = snapshots.filter((snapshot) => snapshot.presence === "online").length
       const offline = snapshots.filter((snapshot) => snapshot.presence === "offline").length

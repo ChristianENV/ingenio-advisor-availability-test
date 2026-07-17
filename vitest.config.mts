@@ -21,6 +21,7 @@ export default defineConfig({
       include: [
         "src/features/advisors/domain/**/*.ts",
         "src/features/advisors/application/**/*.ts",
+        "src/features/advisors/contracts/**/*.ts",
         "src/features/advisors/infrastructure/**/*.ts",
         "src/app/api/advisors/route.ts",
       ],

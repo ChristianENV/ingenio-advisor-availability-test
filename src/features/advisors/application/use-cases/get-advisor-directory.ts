@@ -5,6 +5,7 @@ import type { AdvisorDirectoryDto, AdvisorDirectoryItemDto } from "../dtos/advis
 import type { AdvisorRepository } from "../ports/advisor-repository"
 import type { AvailabilityProvider } from "../ports/availability-provider"
 import type { Clock } from "../ports/clock"
+import { ADVISOR_REFRESH_INTERVAL_MS } from "../advisor-refresh-interval"
 
 export type GetAdvisorDirectoryDependencies = Readonly<{
   advisorRepository: AdvisorRepository
@@ -13,8 +14,6 @@ export type GetAdvisorDirectoryDependencies = Readonly<{
 }>
 
 export type GetAdvisorDirectory = () => Promise<AdvisorDirectoryDto>
-
-const REFRESH_INTERVAL_MS = 30_000 as const
 
 function buildSnapshotMap(
   advisors: readonly Advisor[],
@@ -81,7 +80,7 @@ export function createGetAdvisorDirectory({
       data: advisors.map((advisor) => toDirectoryItem(advisor, snapshotMap.get(advisor.id)!)),
       meta: {
         generatedAt: generatedAt.toISOString(),
-        refreshIntervalMs: REFRESH_INTERVAL_MS,
+        refreshIntervalMs: ADVISOR_REFRESH_INTERVAL_MS,
       },
     }
   }

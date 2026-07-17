@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest"
 
+import { ADVISOR_REFRESH_INTERVAL_MS } from "../application/advisor-refresh-interval"
 import {
   advisorDirectoryErrorSchema,
   advisorDirectoryResponseSchema,
-} from "./advisor-directory.schemas"
+} from "./advisor-directory.contract"
 
 const validResponse = {
   data: [
@@ -21,11 +22,11 @@ const validResponse = {
   ],
   meta: {
     generatedAt: "2026-07-17T08:00:00.000Z",
-    refreshIntervalMs: 30_000,
+    refreshIntervalMs: ADVISOR_REFRESH_INTERVAL_MS,
   },
 } as const
 
-describe("advisor directory HTTP schemas", () => {
+describe("advisor directory HTTP contract", () => {
   it("accepts a valid public response", () => {
     expect(() => advisorDirectoryResponseSchema.parse(validResponse)).not.toThrow()
   })
@@ -59,7 +60,7 @@ describe("advisor directory HTTP schemas", () => {
     ).toThrow()
   })
 
-  it("rejects refreshIntervalMs values other than 30000", () => {
+  it("rejects refreshIntervalMs values other than the advisor refresh policy", () => {
     expect(() =>
       advisorDirectoryResponseSchema.parse({
         ...validResponse,

@@ -1,11 +1,10 @@
 import type { AvailabilityProvider } from "../../application/ports/availability-provider"
+import { ADVISOR_REFRESH_INTERVAL_MS } from "../../application/advisor-refresh-interval"
 import {
   createAvailabilitySnapshot,
   type AdvisorPresence,
   type ChannelAvailability,
 } from "../../domain/models/availability"
-
-const BUCKET_MS = 30_000 as const
 
 /**
  * FNV-1a 32-bit hash for small deterministic seeds. Used so availability can
@@ -47,7 +46,7 @@ function resolveChannelAvailability(
 export function createDeterministicAvailabilityProvider(): AvailabilityProvider {
   return {
     async getSnapshots(advisors, observedAt) {
-      const bucket = Math.floor(observedAt.getTime() / BUCKET_MS)
+      const bucket = Math.floor(observedAt.getTime() / ADVISOR_REFRESH_INTERVAL_MS)
 
       return advisors.map((advisor) => {
         const seedHash = hashSeed(`${advisor.id}:${bucket}`)
