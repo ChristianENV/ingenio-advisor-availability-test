@@ -53,12 +53,32 @@ export type AdvisorCardViewProps = {
 /** High-level state the list can be rendered in. */
 export type AdvisorListStatus = "loading" | "ready" | "empty" | "error"
 
+/**
+ * Presence filter options for the directory toolbar.
+ * `"all"` means no presence constraint.
+ */
+export type AdvisorPresenceFilter = "all" | AdvisorPresenceView
+
 export type AdvisorDirectoryViewProps = {
   status?: AdvisorListStatus
   advisors: AdvisorCardViewProps[]
+  /** Total advisors before local search/filter (for result summaries). */
+  totalCount?: number
   /** Non-blocking background refresh: keep content, announce via live region. */
   isRefreshing?: boolean
   lastUpdatedLabel?: string
+  searchQuery?: string
+  onSearchQueryChange?: (query: string) => void
+  onClearSearch?: () => void
+  presenceFilter?: AdvisorPresenceFilter
+  onPresenceFilterChange?: (filter: AdvisorPresenceFilter) => void
+  filterCounts?: {
+    all: number
+    online: number
+    offline: number
+  }
+  hasActiveFilters?: boolean
+  onClearFilters?: () => void
   onCall?: (advisorId: number) => void
   onChat?: (advisorId: number) => void
   onRetry?: () => void

@@ -1,18 +1,39 @@
 import type { AdvisorDirectoryViewProps } from "../types/advisor-view"
+import { AdvisorDirectoryToolbar } from "./advisor-directory-toolbar"
 import { AdvisorListView } from "./advisor-list-view"
 import { LiveStatusHeader } from "./live-status-header"
 
 export function AdvisorDirectoryView({
   status = "ready",
   advisors,
+  totalCount,
   isRefreshing = false,
   lastUpdatedLabel = "Updated just now",
+  searchQuery,
+  onSearchQueryChange,
+  onClearSearch,
+  presenceFilter,
+  onPresenceFilterChange,
+  filterCounts,
+  hasActiveFilters = false,
+  onClearFilters,
   onCall,
   onChat,
   onRetry,
 }: AdvisorDirectoryViewProps) {
-  const showCount = status === "ready" && advisors.length > 0
-  const advisorCount = advisors.length
+  const directoryTotal = totalCount ?? advisors.length
+  const showToolbar =
+    typeof searchQuery === "string" &&
+    typeof onSearchQueryChange === "function" &&
+    typeof onClearSearch === "function" &&
+    presenceFilter !== undefined &&
+    typeof onPresenceFilterChange === "function" &&
+    filterCounts !== undefined
+
+  const showResultSummary = status === "ready" && hasActiveFilters
+  const visibleCount = advisors.length
+  const isNoResults =
+    status === "ready" && hasActiveFilters && visibleCount === 0
 
   return (
     <main className="mx-auto w-full max-w-[1160px] px-4 pt-6 pb-16 sm:pt-8 md:px-6 md:pt-10">
@@ -34,9 +55,15 @@ export function AdvisorDirectoryView({
             >
               Advisor directory
             </h2>
-            {showCount ? (
+            {status === "ready" && directoryTotal > 0 && !hasActiveFilters ? (
               <span className="inline-flex items-center rounded-full bg-teal-soft px-2.5 py-0.5 text-xs font-semibold text-teal-deep tabular-nums">
-                {advisorCount} {advisorCount === 1 ? "advisor" : "advisors"}
+                {directoryTotal}{" "}
+                {directoryTotal === 1 ? "advisor" : "advisors"}
+              </span>
+            ) : null}
+            {showResultSummary ? (
+              <span className="inline-flex items-center rounded-full bg-teal-soft px-2.5 py-0.5 text-xs font-semibold text-teal-deep tabular-nums">
+                {visibleCount} of {directoryTotal} advisors
               </span>
             ) : null}
           </div>
@@ -45,10 +72,23 @@ export function AdvisorDirectoryView({
           </p>
         </div>
 
+        {showToolbar ? (
+          <AdvisorDirectoryToolbar
+            searchQuery={searchQuery}
+            onSearchQueryChange={onSearchQueryChange}
+            onClearSearch={onClearSearch}
+            presenceFilter={presenceFilter}
+            onPresenceFilterChange={onPresenceFilterChange}
+            filterCounts={filterCounts}
+          />
+        ) : null}
+
         <AdvisorListView
           status={status}
           advisors={advisors}
           isRefreshing={isRefreshing}
+          isNoResults={isNoResults}
+          onClearFilters={onClearFilters}
           onCall={onCall}
           onChat={onChat}
           onRetry={onRetry}
