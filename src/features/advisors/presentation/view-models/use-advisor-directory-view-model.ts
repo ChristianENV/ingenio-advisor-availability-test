@@ -5,6 +5,7 @@ import { useCallback, useMemo } from "react"
 import { mapAdvisorDirectoryItemToCard } from "../mappers/map-advisor-directory-item-to-card"
 import type { AdvisorCardViewProps } from "../types/advisor-view"
 import { useAdvisorDirectoryQuery } from "../queries/use-advisor-directory-query"
+import { useAdvisorConnectionPreview } from "./use-advisor-connection-preview"
 import { useAdvisorDirectoryControls } from "./use-advisor-directory-controls"
 
 const EMPTY_ADVISOR_CARDS: AdvisorCardViewProps[] = []
@@ -26,6 +27,13 @@ export function useAdvisorDirectoryViewModel() {
   }, [data])
 
   const controls = useAdvisorDirectoryControls(mappedAdvisors)
+  const {
+    connectionPreview,
+    isConnectionPreviewOpen,
+    openCallPreview,
+    openChatPreview,
+    closeConnectionPreview,
+  } = useAdvisorConnectionPreview(mappedAdvisors)
 
   const isInitialLoading = isPending
   const isInitialError = isError && data === undefined
@@ -38,6 +46,15 @@ export function useAdvisorDirectoryViewModel() {
   const retry = useCallback(() => {
     void refetch()
   }, [refetch])
+
+  const setConnectionPreviewOpen = useCallback(
+    (open: boolean) => {
+      if (!open) {
+        closeConnectionPreview()
+      }
+    },
+    [closeConnectionPreview],
+  )
 
   return {
     visibleAdvisors: controls.filteredAdvisors,
@@ -59,5 +76,10 @@ export function useAdvisorDirectoryViewModel() {
     isDirectoryEmpty,
     generatedAt,
     retry,
+    connectionPreview,
+    isConnectionPreviewOpen,
+    openCallPreview,
+    openChatPreview,
+    setConnectionPreviewOpen,
   }
 }
