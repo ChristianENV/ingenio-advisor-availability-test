@@ -1,69 +1,136 @@
-# Advisor Availability
+# Advisor Availability Challenge
 
-Responsive advisor directory built with Next.js. The UI shows presence, per-channel availability, search, and presence filters. Server-side data comes from a committed read-only SQLite database and a thin BFF route; availability snapshots refresh on 30-second buckets.
+A responsive advisor directory that refreshes presence and Call/Chat availability automatically. Clients can search by name, filter by Online/Offline, and switch Light, Dark, or System themes.
 
-The home page loads advisor data through **TanStack Query**: the Server Component prefetches from SQLite, hydrates the client cache via `HydrationBoundary`, and the browser polls **`GET /api/advisors`** every 30 seconds when data is stale. Preview fixtures are no longer used at runtime.
+## Stack
+
+- Next.js App Router
+- React
+- TypeScript
+- Tailwind CSS
+- shadcn/ui
+- TanStack Query
+- Zod
+- SQLite / `better-sqlite3`
+- Vitest
+- GitHub Actions
 
 ## Requirements
 
 - **Node.js** 22.x (see `.nvmrc`)
 - **pnpm** 9.x (see `packageManager` in `package.json`)
 
-## Setup
+## Getting started
 
 ```bash
-pnpm install
+pnpm install --frozen-lockfile
 pnpm db:seed
-```
-
-`pnpm db:seed` loads `data/advisors.seed.json` into `data/advisors.sqlite`. The SQLite file is versioned so a fresh clone can run the API without mutating the database at runtime.
-
-## Development
-
-```bash
 pnpm dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) for the live advisor directory.
+Open [http://localhost:3000](http://localhost:3000).
+
+`pnpm db:seed` loads `data/advisors.seed.json` into `data/advisors.sqlite`. The SQLite file is committed so a fresh clone can run without mutating the database at runtime.
+
+## Scripts
+
+| Script              | Purpose                                     |
+| ------------------- | ------------------------------------------- |
+| `pnpm dev`          | Development server                          |
+| `pnpm build`        | Production build                            |
+| `pnpm start`        | Serve the production build                  |
+| `pnpm lint`         | ESLint                                      |
+| `pnpm typecheck`    | TypeScript (`tsc --noEmit`)                 |
+| `pnpm format:check` | Prettier check                              |
+| `pnpm test`         | Vitest watch mode                           |
+| `pnpm test:ci`      | Vitest once with informational V8 coverage  |
+| `pnpm db:seed`      | Rebuild SQLite from the committed seed JSON |
+
+## Architecture
+
+Feature code lives under `src/features/advisors/`:
+
+| Layer            | Responsibility                                              |
+| ---------------- | ----------------------------------------------------------- |
+| `domain`         | Entities, value objects, availability invariants            |
+| `application`    | Ports, use cases, DTOs, refresh interval constant           |
+| `contracts`      | Shared Zod schemas for the BFF and client HTTP boundary     |
+| `infrastructure` | SQLite, deterministic availability, BFF client, composition |
+| `presentation`   | Views, ViewModels, mappers, query options                   |
+
+Presentation follows **View + ViewModel**: hooks compose TanStack Query and local UI state; views receive display-ready props only.
+
+Thin BFF: `GET /api/advisors` is a Next.js Route Handler.
+
+### Data flow
+
+```text
+SQLite → Repository → Use case → BFF / Server prefetch
+  → TanStack Query → ViewModel → View
+```
+
+1. The Server Component calls `connection()`, prefetches from SQLite, and dehydrates the cache.
+2. `HydrationBoundary` restores the same query key on the client.
+3. TanStack Query polls every 30 seconds from `meta.refreshIntervalMs`.
+4. Search and presence filters stay local to the loaded roster.
 
 ## API
 
-**`GET /api/advisors`** — advisor directory with deterministic availability for the current 30-second bucket.
+**`GET /api/advisors`**
 
-- Runtime: Node.js (`better-sqlite3`)
-- Response: JSON with `data` (12 advisors) and `meta` (`generatedAt`, `refreshIntervalMs: 30000`)
-- Errors: stable public `error.code` / `error.message` (no stack traces)
-
-Example (production server after `pnpm build && pnpm start`):
+- Runtime: Node.js (`better-sqlite3`, read-only)
+- Success: `{ data: Advisor[], meta: { generatedAt, refreshIntervalMs } }`
+- Each advisor: `id`, `name`, `avatarUrl`, `ratePerMinuteCents`, `presence`, `channels.call`, `channels.chat`
+- Errors: `{ error: { code, message } }` (no stack traces)
+- Cache: `Cache-Control: no-store`
 
 ```bash
 curl -s http://localhost:3000/api/advisors
 ```
 
-## Client data flow
+## Data and refresh strategy
 
-1. **Prefetch (server):** `page.tsx` calls `connection()`, prefetches the directory query from SQLite, and dehydrates the cache.
-2. **Hydration (client):** `HydrationBoundary` restores the same query key so the first paint does not show a loading flash when prefetch succeeds.
-3. **Polling (client):** TanStack Query refetches on the interval from `meta.refreshIntervalMs` (30 seconds), on window focus when stale, and on reconnect — with `AbortSignal` passed through to `fetch`.
-4. **Presentation:** A ViewModel maps BFF items to display-ready cards; search and presence filters stay local to the loaded roster.
+- **12 advisors** seeded from `data/advisors.seed.json`
+- **Read-only SQLite** at runtime (no availability writes)
+- **Deterministic availability** from advisor id + 30-second clock buckets (no `Math.random`)
+- **TanStack Query polling** every 30 seconds; refetch on focus when stale and on reconnect
+- **SSR prefetch** avoids an initial loading flash and a duplicate immediate client request when hydration succeeds
 
-## Quality commands
+## Testing
 
-```bash
-pnpm format:check
-pnpm lint
-pnpm typecheck
-pnpm test
-pnpm test:ci
-pnpm build
-```
+- **68 unit/integration tests** covering domain, application, contracts, infrastructure, BFF, and pure presentation helpers (formatters, mapper, filters)
+- Coverage from `pnpm test:ci` is **informational** (no enforced threshold; `coverage/` is gitignored)
+- CI Quality Checks run format, lint, typecheck, `test:ci`, and build on `main` and `develop`
 
-`pnpm test` runs Vitest in watch mode for server-side modules (domain, application, infrastructure, BFF).
+## Accessibility
 
-`pnpm test:ci` runs the suite once with V8 coverage (`coverage/` is gitignored; reports are informational with no enforced threshold).
+- Keyboard navigation with visible focus rings
+- Search labeled; presence filters use `aria-pressed`
+- Loading / error / status regions with appropriate roles
+- Online/Offline and Call/Chat communicated with text, not color alone
+- `prefers-reduced-motion` disables decorative animation
+- Layout usable from **320 px** upward
 
-CI runs format, lint, typecheck, `test:ci`, and build on pushes and pull requests to `main` and `develop`.
+This is a practical accessibility foundation for the challenge scope, not a formal WCAG 2.2 AA certification.
 
-## Architecture
+## Decisions and trade-offs
 
-Feature layout: `src/features/advisors/` (`domain`, `application`, `infrastructure`, `presentation`). See `docs/ROADMAP.md` for phases and conventions.
+- External Beeceptor endpoints returned `404` during development, so a committed SQLite source was used for reproducible evaluation.
+- Temporary availability is derived in memory; the database is never written for presence.
+- Search and filters are client-side because the roster is only 12 advisors.
+- Server prefetch + hydration removes the initial loading flash and avoids a duplicate fetch right after load.
+- Polling every 30 seconds matches the challenge requirement; WebSockets were unnecessary for this dataset and cadence.
+- Real Call/Chat sessions are out of scope — buttons are presentation boundaries only.
+
+## Time spent
+
+Approximate time spent: 5 hours
+
+## Future improvements
+
+- React component tests (Testing Library)
+- Automated accessibility audit in CI
+- Playwright E2E smoke coverage
+- Real communication integration for Call/Chat
+
+See `docs/ROADMAP.md` for delivery history and optional follow-ups.
