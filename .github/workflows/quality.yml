@@ -1,0 +1,74 @@
+name: Quality Checks
+
+on:
+  pull_request:
+    branches:
+      - develop
+      - main
+  push:
+    branches:
+      - develop
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quality-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Quality Checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 9
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Prettier
+        run: pnpm format:check
+
+      - name: ESLint
+        run: pnpm lint
+
+      - name: TypeScript
+        run: pnpm typecheck
+
+      - name: Tests
+        run: |
+          node -e "
+            const pkg = require('./package.json');
+            if (typeof pkg.scripts?.['test:ci'] === 'string') {
+              process.exit(0);
+            }
+            console.log('::notice title=Tests::test:ci is not configured yet; skipping tests.');
+            process.exit(2);
+          "
+          exit_code=$?
+          if [ "$exit_code" -eq 0 ]; then
+            pnpm test:ci
+          elif [ "$exit_code" -eq 2 ]; then
+            exit 0
+          else
+            exit "$exit_code"
+          fi
+
+      - name: Production build
+        run: pnpm build
