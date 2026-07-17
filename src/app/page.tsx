@@ -1,13 +1,17 @@
-export default function Home() {
+import { previewAdvisors } from "@/features/advisors/presentation/fixtures/preview-advisors"
+import { AdvisorDirectoryView } from "@/features/advisors/presentation/components/advisor-directory-view"
+
+/**
+ * Presentation preview: fixtures feed the View directly.
+ * Search/filter controls and data fetching arrive in later commits/features.
+ */
+export default function HomePage() {
   return (
-    <main className="mx-auto flex min-h-full w-full max-w-3xl flex-1 flex-col justify-center px-6 py-16">
-      <h1 className="text-3xl font-semibold tracking-tight text-ink">
-        Advisor availability
-      </h1>
-      <p className="mt-3 max-w-md text-muted-ink">
-        Theme and presentation foundations are ready. The advisor directory UI
-        lands in the next commit.
-      </p>
-    </main>
+    <AdvisorDirectoryView
+      status="ready"
+      advisors={previewAdvisors}
+      isRefreshing={false}
+      lastUpdatedLabel="Updated just now"
+    />
   )
 }
