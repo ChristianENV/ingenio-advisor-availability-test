@@ -35,7 +35,7 @@ export type AdvisorAvatarView = {
  * business rules from these values.
  */
 export type AdvisorCardViewProps = {
-  id: number
+  id: string
   name: string
   avatar: AdvisorAvatarView
   presence: AdvisorPresenceView
@@ -46,9 +46,12 @@ export type AdvisorCardViewProps = {
   callAction: AdvisorCallActionView
   chatAction: AdvisorChatActionView
   isRefreshing?: boolean
-  onCall?: (advisorId: number) => void
-  onChat?: (advisorId: number) => void
+  onCall?: (advisorId: string) => void
+  onChat?: (advisorId: string) => void
 }
+
+export type AdvisorLiveConnectionStatus =
+  "live" | "updating" | "delayed" | "connecting" | "unavailable"
 
 /** High-level state the list can be rendered in. */
 export type AdvisorListStatus = "loading" | "ready" | "empty" | "error"
@@ -66,6 +69,9 @@ export type AdvisorDirectoryViewProps = {
   totalCount?: number
   /** Non-blocking background refresh: keep content, announce via live region. */
   isRefreshing?: boolean
+  connectionStatus?: AdvisorLiveConnectionStatus
+  generatedAt?: string
+  hasBackgroundError?: boolean
   lastUpdatedLabel?: string
   searchQuery?: string
   onSearchQueryChange?: (query: string) => void
@@ -79,7 +85,7 @@ export type AdvisorDirectoryViewProps = {
   }
   hasActiveFilters?: boolean
   onClearFilters?: () => void
-  onCall?: (advisorId: number) => void
-  onChat?: (advisorId: number) => void
+  onCall?: (advisorId: string) => void
+  onChat?: (advisorId: string) => void
   onRetry?: () => void
 }

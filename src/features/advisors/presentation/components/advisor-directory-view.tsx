@@ -1,4 +1,5 @@
 import type { AdvisorDirectoryViewProps } from "../types/advisor-view"
+import { AdvisorDirectoryRefreshNotice } from "./advisor-directory-refresh-notice"
 import { AdvisorDirectoryToolbar } from "./advisor-directory-toolbar"
 import { AdvisorListView } from "./advisor-list-view"
 import { LiveStatusHeader } from "./live-status-header"
@@ -8,7 +9,9 @@ export function AdvisorDirectoryView({
   advisors,
   totalCount,
   isRefreshing = false,
-  lastUpdatedLabel = "Updated just now",
+  connectionStatus = "live",
+  generatedAt,
+  hasBackgroundError = false,
   searchQuery,
   onSearchQueryChange,
   onClearSearch,
@@ -23,6 +26,8 @@ export function AdvisorDirectoryView({
 }: AdvisorDirectoryViewProps) {
   const directoryTotal = totalCount ?? advisors.length
   const showToolbar =
+    status === "ready" &&
+    directoryTotal > 0 &&
     typeof searchQuery === "string" &&
     typeof onSearchQueryChange === "function" &&
     typeof onClearSearch === "function" &&
@@ -36,7 +41,11 @@ export function AdvisorDirectoryView({
 
   return (
     <main className="mx-auto w-full max-w-[1160px] px-4 pt-6 pb-16 sm:pt-8 md:px-6 md:pt-10">
-      <LiveStatusHeader isRefreshing={isRefreshing} lastUpdatedLabel={lastUpdatedLabel} />
+      <LiveStatusHeader
+        connectionStatus={connectionStatus}
+        generatedAt={generatedAt}
+        isRefreshing={isRefreshing}
+      />
 
       <div aria-live="polite" role="status" className="sr-only">
         {isRefreshing ? "Updating availability" : ""}
@@ -61,6 +70,8 @@ export function AdvisorDirectoryView({
           </div>
           <p className="text-muted-ink text-sm">Choose how you want to connect</p>
         </div>
+
+        {hasBackgroundError ? <AdvisorDirectoryRefreshNotice onRetry={onRetry} /> : null}
 
         {showToolbar ? (
           <AdvisorDirectoryToolbar

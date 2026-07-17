@@ -1,44 +1,63 @@
 "use client"
 
-import { previewAdvisors } from "@/features/advisors/presentation/fixtures/preview-advisors"
+import { AdvisorDirectorySkeleton } from "@/features/advisors/presentation/components/advisor-directory-skeleton"
 import { AdvisorDirectoryView } from "@/features/advisors/presentation/components/advisor-directory-view"
-import { useAdvisorDirectoryControls } from "@/features/advisors/presentation/view-models/use-advisor-directory-controls"
+import type {
+  AdvisorListStatus,
+  AdvisorLiveConnectionStatus,
+} from "@/features/advisors/presentation/types/advisor-view"
+import { useAdvisorDirectoryViewModel } from "@/features/advisors/presentation/view-models/use-advisor-directory-view-model"
 
 /**
- * Client container for the advisor directory. Rendered inside the server
- * `HydrationBoundary`, so the dehydrated query cache is available for the
- * upcoming ViewModel wiring. Presentation still uses preview fixtures until the
- * hook consumes the hydrated query in a later step.
+ * Client composition root for the advisor directory. Real-time roster data comes
+ * from the hydrated TanStack Query cache and `/api/advisors` polling — not fixtures.
+ *
+ * Call and chat handlers are intentional UI boundaries only; connecting to real
+ * telephony or messaging is out of scope for this evaluation app.
  */
 export function AdvisorDirectoryContainer() {
-  const {
-    searchQuery,
-    setSearchQuery,
-    presenceFilter,
-    setPresenceFilter,
-    filteredAdvisors,
-    filterCounts,
-    hasActiveFilters,
-    clearSearch,
-    clearAllFilters,
-    totalCount,
-  } = useAdvisorDirectoryControls(previewAdvisors)
+  const viewModel = useAdvisorDirectoryViewModel()
+
+  if (viewModel.isInitialLoading) {
+    return <AdvisorDirectorySkeleton />
+  }
+
+  let status: AdvisorListStatus = "ready"
+
+  if (viewModel.isInitialError) {
+    status = "error"
+  } else if (viewModel.isDirectoryEmpty) {
+    status = "empty"
+  }
+
+  let connectionStatus: AdvisorLiveConnectionStatus = "live"
+
+  if (viewModel.isInitialError) {
+    connectionStatus = "unavailable"
+  } else if (viewModel.hasBackgroundError) {
+    connectionStatus = "delayed"
+  } else if (viewModel.isRefreshing) {
+    connectionStatus = "updating"
+  }
 
   return (
     <AdvisorDirectoryView
-      status="ready"
-      advisors={filteredAdvisors}
-      totalCount={totalCount}
-      isRefreshing={false}
-      lastUpdatedLabel="Updated just now"
-      searchQuery={searchQuery}
-      onSearchQueryChange={setSearchQuery}
-      onClearSearch={clearSearch}
-      presenceFilter={presenceFilter}
-      onPresenceFilterChange={setPresenceFilter}
-      filterCounts={filterCounts}
-      hasActiveFilters={hasActiveFilters}
-      onClearFilters={clearAllFilters}
+      status={status}
+      advisors={viewModel.visibleAdvisors}
+      totalCount={viewModel.totalAdvisors}
+      isRefreshing={viewModel.isRefreshing}
+      connectionStatus={connectionStatus}
+      generatedAt={viewModel.generatedAt}
+      hasBackgroundError={viewModel.hasBackgroundError}
+      searchQuery={viewModel.searchValue}
+      onSearchQueryChange={viewModel.setSearchValue}
+      onClearSearch={viewModel.clearSearch}
+      presenceFilter={viewModel.presenceFilter}
+      onPresenceFilterChange={viewModel.setPresenceFilter}
+      filterCounts={viewModel.presenceCounts}
+      hasActiveFilters={viewModel.hasActiveFilters}
+      onClearFilters={viewModel.resetControls}
+      onRetry={viewModel.retry}
     />
   )
 }

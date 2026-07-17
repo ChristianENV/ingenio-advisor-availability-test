@@ -12,8 +12,8 @@ type AdvisorListViewProps = {
   /** Filtered-no-results is distinct from an empty dataset. */
   isNoResults?: boolean
   onClearFilters?: () => void
-  onCall?: (advisorId: number) => void
-  onChat?: (advisorId: number) => void
+  onCall?: (advisorId: string) => void
+  onChat?: (advisorId: string) => void
   onRetry?: () => void
 }
 
