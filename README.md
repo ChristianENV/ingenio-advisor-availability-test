@@ -1,36 +1,56 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Advisor Availability
 
-## Getting Started
+Responsive advisor directory built with Next.js. The UI shows presence, per-channel availability, search, and presence filters. Server-side data for evaluation comes from a committed read-only SQLite database and a thin BFF route; availability snapshots refresh on 30-second buckets.
 
-First, run the development server:
+The home page still renders **preview fixtures** for advisors and live status. Client fetching, TanStack Query, and polling will replace fixtures in a later phase.
+
+## Requirements
+
+- **Node.js** 22.x (see `.nvmrc`)
+- **pnpm** 9.x (see `packageManager` in `package.json`)
+
+## Setup
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm install
+pnpm db:seed
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+`pnpm db:seed` loads `data/advisors.seed.json` into `data/advisors.sqlite`. The SQLite file is versioned so a fresh clone can run the API without mutating the database at runtime.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Development
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+pnpm dev
+```
 
-## Learn More
+Open [http://localhost:3000](http://localhost:3000) for the directory UI (fixtures).
 
-To learn more about Next.js, take a look at the following resources:
+## API
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+**`GET /api/advisors`** — advisor directory with deterministic availability for the current 30-second bucket.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- Runtime: Node.js (`better-sqlite3`)
+- Response: JSON with `data` (12 advisors) and `meta` (`generatedAt`, `refreshIntervalMs: 30000`)
+- Errors: stable public `error.code` / `error.message` (no stack traces)
 
-## Deploy on Vercel
+Example (production server after `pnpm build && pnpm start`):
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+curl -s http://localhost:3000/api/advisors
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Quality commands
+
+```bash
+pnpm format:check
+pnpm lint
+pnpm typecheck
+pnpm build
+```
+
+CI runs the same checks on pushes and pull requests to `main` and `develop`. Automated tests are planned; they are not part of the current quality gate.
+
+## Architecture
+
+Feature layout: `src/features/advisors/` (`domain`, `application`, `infrastructure`, `presentation`). See `docs/ROADMAP.md` for phases and conventions.

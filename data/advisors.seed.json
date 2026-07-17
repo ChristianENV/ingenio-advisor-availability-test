@@ -1,0 +1,110 @@
+[
+  {
+    "id": "1",
+    "name": "Advisor Laura",
+    "avatarPath": "/advisors/laura.png",
+    "ratePerMinuteCents": 499,
+    "callSupported": true,
+    "chatSupported": false,
+    "sortOrder": 1
+  },
+  {
+    "id": "2",
+    "name": "Miss Elisabeth",
+    "avatarPath": "/advisors/elisabeth.png",
+    "ratePerMinuteCents": 799,
+    "callSupported": true,
+    "chatSupported": false,
+    "sortOrder": 2
+  },
+  {
+    "id": "3",
+    "name": "Advisor Jada",
+    "avatarPath": "/advisors/jada.png",
+    "ratePerMinuteCents": 249,
+    "callSupported": true,
+    "chatSupported": false,
+    "sortOrder": 3
+  },
+  {
+    "id": "4",
+    "name": "RexFrederick",
+    "avatarPath": "/advisors/rex.png",
+    "ratePerMinuteCents": 425,
+    "callSupported": true,
+    "chatSupported": true,
+    "sortOrder": 4
+  },
+  {
+    "id": "5",
+    "name": "Sophia Lang",
+    "avatarPath": null,
+    "ratePerMinuteCents": 550,
+    "callSupported": false,
+    "chatSupported": true,
+    "sortOrder": 5
+  },
+  {
+    "id": "6",
+    "name": "Marcus Hale",
+    "avatarPath": null,
+    "ratePerMinuteCents": 375,
+    "callSupported": true,
+    "chatSupported": true,
+    "sortOrder": 6
+  },
+  {
+    "id": "7",
+    "name": "Priya Nair",
+    "avatarPath": null,
+    "ratePerMinuteCents": 625,
+    "callSupported": true,
+    "chatSupported": false,
+    "sortOrder": 7
+  },
+  {
+    "id": "8",
+    "name": "Noah Bennett",
+    "avatarPath": null,
+    "ratePerMinuteCents": 399,
+    "callSupported": false,
+    "chatSupported": true,
+    "sortOrder": 8
+  },
+  {
+    "id": "9",
+    "name": "Clara Winslow",
+    "avatarPath": null,
+    "ratePerMinuteCents": 450,
+    "callSupported": true,
+    "chatSupported": true,
+    "sortOrder": 9
+  },
+  {
+    "id": "10",
+    "name": "Diego Morales",
+    "avatarPath": null,
+    "ratePerMinuteCents": 599,
+    "callSupported": true,
+    "chatSupported": true,
+    "sortOrder": 10
+  },
+  {
+    "id": "11",
+    "name": "Amelia Croft",
+    "avatarPath": null,
+    "ratePerMinuteCents": 299,
+    "callSupported": true,
+    "chatSupported": true,
+    "sortOrder": 11
+  },
+  {
+    "id": "12",
+    "name": "Jonah Pierce",
+    "avatarPath": null,
+    "ratePerMinuteCents": 850,
+    "callSupported": true,
+    "chatSupported": true,
+    "sortOrder": 12
+  }
+]
