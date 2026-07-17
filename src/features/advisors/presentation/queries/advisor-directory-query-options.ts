@@ -3,7 +3,7 @@
 import { queryOptions } from "@tanstack/react-query"
 
 import { ADVISOR_REFRESH_INTERVAL_MS } from "../../application/advisor-refresh-interval"
-import { advisorDirectoryQueryKey } from "../../application/queries/advisor-directory-query-key"
+import { advisorDirectoryQueryKey } from "./advisor-directory-query-key"
 import type { AdvisorDirectoryResponse } from "../../contracts/advisor-directory.contract"
 import { AdvisorDirectoryHttpError } from "../../infrastructure/http/client/advisor-directory-http.error"
 import { fetchAdvisorDirectory } from "../../infrastructure/http/client/fetch-advisor-directory"

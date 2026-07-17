@@ -1,12 +1,9 @@
 import { QueryClient, environmentManager } from "@tanstack/react-query"
 
-import { ADVISOR_REFRESH_INTERVAL_MS } from "@/features/advisors/application/advisor-refresh-interval"
-
 export function makeQueryClient(): QueryClient {
   return new QueryClient({
     defaultOptions: {
       queries: {
-        staleTime: ADVISOR_REFRESH_INTERVAL_MS,
         retry: 1,
       },
     },
