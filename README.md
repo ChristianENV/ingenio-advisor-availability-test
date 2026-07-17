@@ -98,7 +98,7 @@ curl -s http://localhost:3000/api/advisors
 
 ## Testing
 
-- **68 unit/integration tests** covering domain, application, contracts, infrastructure, BFF, and pure presentation helpers (formatters, mapper, filters)
+- **70 unit/integration tests** covering domain, application, contracts, infrastructure, BFF, and pure presentation helpers (formatters, mapper, filters)
 - Coverage from `pnpm test:ci` is **informational** (no enforced threshold; `coverage/` is gitignored)
 - CI Quality Checks run format, lint, typecheck, `test:ci`, and build on `main` and `develop`
 
@@ -120,7 +120,7 @@ This is a practical accessibility foundation for the challenge scope, not a form
 - Search and filters are client-side because the roster is only 12 advisors.
 - Server prefetch + hydration removes the initial loading flash and avoids a duplicate fetch right after load.
 - Polling every 30 seconds matches the challenge requirement; WebSockets were unnecessary for this dataset and cadence.
-- Real Call/Chat sessions are out of scope — buttons are presentation boundaries only.
+- Real Call/Chat sessions are out of scope. Call and chat actions provide an accessible local UI simulation; no external communication service or billing is performed.
 
 ## Time spent
 
