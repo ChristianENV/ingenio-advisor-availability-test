@@ -134,7 +134,7 @@ Features target `develop`. Releases merge to `main` and back to `develop`.
 - [ ] Pull request template
 - [ ] Project roadmap (`docs/ROADMAP.md`)
 
-**Acceptance:** CI runs format, lint, typecheck, conditional tests, and build on pushes and pull requests to `develop` and `main`.
+**Acceptance:** CI runs format, lint, typecheck, and build on pushes and pull requests to `develop` and `main`. Automated test execution in CI is planned for Phase 5.
 
 ### Phase 2 — Advisor core
 
@@ -201,6 +201,7 @@ Features target `develop`. Releases merge to `main` and back to `develop`.
 - [ ] Unit, component, integration, and polling tests (fake timers)
 - [ ] One Playwright smoke flow
 - [ ] Add `test` and `test:ci` scripts (`vitest` / `vitest run`)
+- [ ] Add `pnpm test:ci` to the Quality Checks workflow
 
 **Acceptance:** `test:ci` becomes a required gate in GitHub Actions; critical paths covered by automated tests.
 
@@ -252,7 +253,7 @@ Response shapes will be validated with Zod at the HTTP boundary. See future API 
 | Client              | Polling, refetch failure, and stale-data retention |
 | E2E                 | One Playwright smoke flow for directory happy path |
 
-Once `test:ci` is added to `package.json`, the **Quality Checks** workflow runs it automatically without workflow edits.
+Phase 5 will add `test` and `test:ci` scripts and extend the **Quality Checks** workflow to run `pnpm test:ci` as a required gate.
 
 ## Quality gates
 
@@ -261,8 +262,8 @@ Every pull request must pass:
 - Prettier (`pnpm format:check`)
 - ESLint (`pnpm lint`)
 - TypeScript (`pnpm typecheck`)
-- Tests when `test:ci` is configured
 - Production build (`pnpm build`)
+- Tests (`pnpm test:ci`) — planned for Phase 5; not executed in CI until the test suite and workflow step exist
 - Accessibility review when UI behavior changes
 
 ## Performance principles
