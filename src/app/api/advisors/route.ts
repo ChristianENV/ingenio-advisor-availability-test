@@ -14,7 +14,7 @@ const PUBLIC_ERROR = {
   message: "Advisor directory is temporarily unavailable. Please try again shortly.",
 } as const
 
-const CACHE_CONTROL = "private, max-age=0, s-maxage=30, stale-while-revalidate=30"
+const CACHE_CONTROL = "no-store"
 
 export async function GET() {
   try {
