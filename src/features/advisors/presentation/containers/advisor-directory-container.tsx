@@ -1,5 +1,6 @@
 "use client"
 
+import { AdvisorConnectionPreviewDialog } from "@/features/advisors/presentation/components/advisor-connection-preview-dialog"
 import { AdvisorDirectorySkeleton } from "@/features/advisors/presentation/components/advisor-directory-skeleton"
 import { AdvisorDirectoryView } from "@/features/advisors/presentation/components/advisor-directory-view"
 import type {
@@ -12,8 +13,8 @@ import { useAdvisorDirectoryViewModel } from "@/features/advisors/presentation/v
  * Client composition root for the advisor directory. Real-time roster data comes
  * from the hydrated TanStack Query cache and `/api/advisors` polling — not fixtures.
  *
- * Call and chat handlers are intentional UI boundaries only; connecting to real
- * telephony or messaging is out of scope for this evaluation app.
+ * Call and chat open a local simulated connection dialog only. No telephony,
+ * messaging service, or billing is performed.
  */
 export function AdvisorDirectoryContainer() {
   const viewModel = useAdvisorDirectoryViewModel()
@@ -41,23 +42,32 @@ export function AdvisorDirectoryContainer() {
   }
 
   return (
-    <AdvisorDirectoryView
-      status={status}
-      advisors={viewModel.visibleAdvisors}
-      totalCount={viewModel.totalAdvisors}
-      isRefreshing={viewModel.isRefreshing}
-      connectionStatus={connectionStatus}
-      generatedAt={viewModel.generatedAt}
-      hasBackgroundError={viewModel.hasBackgroundError}
-      searchQuery={viewModel.searchValue}
-      onSearchQueryChange={viewModel.setSearchValue}
-      onClearSearch={viewModel.clearSearch}
-      presenceFilter={viewModel.presenceFilter}
-      onPresenceFilterChange={viewModel.setPresenceFilter}
-      filterCounts={viewModel.presenceCounts}
-      hasActiveFilters={viewModel.hasActiveFilters}
-      onClearFilters={viewModel.resetControls}
-      onRetry={viewModel.retry}
-    />
+    <>
+      <AdvisorDirectoryView
+        status={status}
+        advisors={viewModel.visibleAdvisors}
+        totalCount={viewModel.totalAdvisors}
+        isRefreshing={viewModel.isRefreshing}
+        connectionStatus={connectionStatus}
+        generatedAt={viewModel.generatedAt}
+        hasBackgroundError={viewModel.hasBackgroundError}
+        searchQuery={viewModel.searchValue}
+        onSearchQueryChange={viewModel.setSearchValue}
+        onClearSearch={viewModel.clearSearch}
+        presenceFilter={viewModel.presenceFilter}
+        onPresenceFilterChange={viewModel.setPresenceFilter}
+        filterCounts={viewModel.presenceCounts}
+        hasActiveFilters={viewModel.hasActiveFilters}
+        onClearFilters={viewModel.resetControls}
+        onCall={viewModel.openCallPreview}
+        onChat={viewModel.openChatPreview}
+        onRetry={viewModel.retry}
+      />
+      <AdvisorConnectionPreviewDialog
+        preview={viewModel.connectionPreview}
+        open={viewModel.isConnectionPreviewOpen}
+        onOpenChange={viewModel.setConnectionPreviewOpen}
+      />
+    </>
   )
 }
