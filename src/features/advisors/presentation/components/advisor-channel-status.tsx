@@ -8,11 +8,7 @@ type AdvisorChannelStatusProps = {
   available: boolean
 }
 
-export function AdvisorChannelStatus({
-  channel,
-  label,
-  available,
-}: AdvisorChannelStatusProps) {
+export function AdvisorChannelStatus({ channel, label, available }: AdvisorChannelStatusProps) {
   const ChannelIcon = channel === "call" ? Phone : MessageSquare
   const StateIcon = available ? Check : X
 
@@ -28,10 +24,7 @@ export function AdvisorChannelStatus({
       <ChannelIcon className="size-3.5 shrink-0" aria-hidden="true" />
       <span className="truncate">{label}</span>
       <StateIcon
-        className={cn(
-          "size-3 shrink-0",
-          available ? "text-teal" : "text-disabled-ink",
-        )}
+        className={cn("size-3 shrink-0", available ? "text-teal" : "text-disabled-ink")}
         aria-hidden="true"
       />
     </span>

@@ -1,7 +1,4 @@
-import type {
-  AdvisorCardViewProps,
-  AdvisorPresenceFilter,
-} from "../types/advisor-view"
+import type { AdvisorCardViewProps, AdvisorPresenceFilter } from "../types/advisor-view"
 
 export type AdvisorDirectoryFilterInput = {
   advisors: AdvisorCardViewProps[]
@@ -36,21 +33,17 @@ export function filterAdvisorDirectory({
   const counts = {
     all: advisors.length,
     online: advisors.filter((advisor) => advisor.presence === "online").length,
-    offline: advisors.filter((advisor) => advisor.presence === "offline")
-      .length,
+    offline: advisors.filter((advisor) => advisor.presence === "offline").length,
   }
 
   const filteredAdvisors = advisors.filter((advisor) => {
-    const matchesPresence =
-      presenceFilter === "all" || advisor.presence === presenceFilter
+    const matchesPresence = presenceFilter === "all" || advisor.presence === presenceFilter
     const matchesSearch =
-      normalizedQuery.length === 0 ||
-      advisor.name.toLowerCase().includes(normalizedQuery)
+      normalizedQuery.length === 0 || advisor.name.toLowerCase().includes(normalizedQuery)
     return matchesPresence && matchesSearch
   })
 
-  const hasActiveFilters =
-    normalizedQuery.length > 0 || presenceFilter !== "all"
+  const hasActiveFilters = normalizedQuery.length > 0 || presenceFilter !== "all"
 
   return {
     filteredAdvisors,

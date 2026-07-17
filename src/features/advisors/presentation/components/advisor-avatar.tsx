@@ -25,18 +25,13 @@ type AdvisorAvatarProps = {
  * Portrait or deterministic initials fallback.
  * Presence is labeled in text so it is not color-only.
  */
-export function AdvisorAvatar({
-  advisorId,
-  name,
-  avatar,
-  presence,
-}: AdvisorAvatarProps) {
+export function AdvisorAvatar({ advisorId, name, avatar, presence }: AdvisorAvatarProps) {
   const tone = INITIAL_TONES[advisorId % INITIAL_TONES.length]
   const isOnline = presence === "online"
 
   return (
     <div className="relative">
-      <span className="block size-16 overflow-hidden rounded-full ring-2 ring-hairline md:size-[76px]">
+      <span className="ring-hairline block size-16 overflow-hidden rounded-full ring-2 md:size-[76px]">
         {avatar.imageUrl ? (
           <Image
             src={avatar.imageUrl}
@@ -58,9 +53,7 @@ export function AdvisorAvatar({
           </span>
         )}
       </span>
-      {!avatar.imageUrl ? (
-        <span className="sr-only">{avatar.imageAlt}</span>
-      ) : null}
+      {!avatar.imageUrl ? <span className="sr-only">{avatar.imageAlt}</span> : null}
 
       <span
         className={cn(
@@ -78,11 +71,11 @@ export function AdvisorAvatar({
         >
           {isOnline ? (
             <>
-              <span className="live-ping absolute inline-flex size-full rounded-full bg-teal-bright" />
-              <span className="relative inline-flex size-2 rounded-full bg-presence-online" />
+              <span className="live-ping bg-teal-bright absolute inline-flex size-full rounded-full" />
+              <span className="bg-presence-online relative inline-flex size-2 rounded-full" />
             </>
           ) : (
-            <span className="inline-flex size-2 rounded-full bg-presence-offline" />
+            <span className="bg-presence-offline inline-flex size-2 rounded-full" />
           )}
         </span>
         <span>{isOnline ? "Online" : "Offline"}</span>

@@ -23,16 +23,11 @@ export function AdvisorCardView({
   return (
     <div className="advisor-row px-4 py-5 sm:px-5 md:px-6 md:py-6">
       <div className="advisor-row__avatar">
-        <AdvisorAvatar
-          advisorId={id}
-          name={name}
-          avatar={avatar}
-          presence={presence}
-        />
+        <AdvisorAvatar advisorId={id} name={name} avatar={avatar} presence={presence} />
       </div>
 
       <div className="advisor-row__name min-w-0 self-end md:self-auto">
-        <h3 className="truncate text-lg font-semibold tracking-tight text-ink md:text-xl">
+        <h3 className="text-ink truncate text-lg font-semibold tracking-tight md:text-xl">
           {name}
         </h3>
       </div>
@@ -52,12 +47,10 @@ export function AdvisorCardView({
 
       <div className="advisor-row__rate min-w-0">
         <div className="flex items-baseline justify-end gap-1">
-          <span className="text-xl font-semibold tracking-tight text-ink tabular-nums sm:text-2xl md:text-[1.75rem]">
+          <span className="text-ink text-xl font-semibold tracking-tight tabular-nums sm:text-2xl md:text-[1.75rem]">
             {rateAmountLabel}
           </span>
-          <span className="text-xs font-medium text-muted-ink">
-            {rateUnitLabel}
-          </span>
+          <span className="text-muted-ink text-xs font-medium">{rateUnitLabel}</span>
         </div>
       </div>
 
