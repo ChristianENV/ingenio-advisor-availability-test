@@ -17,9 +17,9 @@ The application:
 
 ## Current external constraint
 
-The external Beeceptor endpoints supplied with the challenge currently return `404`. The architecture keeps an **`AdvisorGateway`** port so the external provider can be added later without rewriting presentation or application logic.
+The external Beeceptor endpoints supplied with the challenge currently return `404`. A future **`AdvisorGateway`** (or similar HTTP port) can be added without rewriting presentation or application logic.
 
-A small **read-only SQLite** database will provide deterministic local data for development and evaluation. The SQLite file will be committed with the project for reproducible evaluation. Runtime database writes are not required. Dynamic availability will be resolved through time-based snapshots rather than live telephony or chat backends.
+**Local evaluation** uses a committed **read-only SQLite** file (`data/advisors.sqlite`) plus a deterministic availability adapter. The application does not write availability or advisor rows at runtime; snapshots are derived from the clock and advisor identity per 30-second bucket.
 
 ## Technical decisions
 
@@ -83,16 +83,16 @@ Features target `develop`. Releases merge to `main` and back to `develop`.
 
 ## Delivery phases
 
-| Phase | Status      | Branch                        | Deliverables (summary)                                                                                |
-| ----- | ----------- | ----------------------------- | ----------------------------------------------------------------------------------------------------- |
-| 0     | Complete    | —                             | Next.js scaffold, TypeScript, Tailwind, ESLint, pnpm, branches                                        |
-| 1     | Complete    | `feature/advisor-ui`          | Responsive directory, 12 preview advisors, presence, search/filters, themes, states, a11y foundations |
-| 1.5   | In progress | `chore/project-quality`       | Prettier, GitHub Actions, PR template, this roadmap                                                   |
-| 2     | Planned     | `feature/advisor-core`        | Domain, use cases, gateway port, errors, mappers, unit tests                                          |
-| 3     | Planned     | `feature/sqlite-bff`          | SQLite schema/seed, BFF routes, Zod, integration tests                                                |
-| 4     | Planned     | `feature/advisor-integration` | TanStack Query, polling, ViewModel wiring, abort signals                                              |
-| 5     | Planned     | —                             | WCAG review, automated a11y, unit/component/integration/e2e tests                                     |
-| 6     | Planned     | `release/1.0.0`               | Performance, README, docs, release tag `v1.0.0`                                                       |
+| Phase | Status   | Branch                            | Deliverables (summary)                                                                                |
+| ----- | -------- | --------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| 0     | Complete | —                                 | Next.js scaffold, TypeScript, Tailwind, ESLint, pnpm, branches                                        |
+| 1     | Complete | `feature/advisor-ui`              | Responsive directory, 12 preview advisors, presence, search/filters, themes, states, a11y foundations |
+| 1.5   | Complete | `chore/project-quality`           | Prettier, GitHub Actions, PR template, this roadmap                                                   |
+| 2     | Complete | `feature/advisor-data-foundation` | Domain, use cases, read-only SQLite, seed, deterministic availability, `GET /api/advisors`, Zod BFF   |
+| 2.1   | **Next** | —                                 | Vitest, domain unit tests, schema/BFF integration tests for the data foundation                       |
+| 4     | Planned  | `feature/advisor-integration`     | TanStack Query, polling, ViewModel wiring, fixture replacement, abort signals                         |
+| 5     | Planned  | —                                 | WCAG review, automated a11y, component/e2e tests, CI `test:ci` gate                                   |
+| 6     | Planned  | `release/1.0.0`                   | Performance, README polish, release tag `v1.0.0`                                                      |
 
 ### Phase 0 — Project baseline
 
@@ -125,50 +125,50 @@ Features target `develop`. Releases merge to `main` and back to `develop`.
 
 ### Phase 1.5 — Project quality tooling
 
-**Status:** In progress
+**Status:** Complete
 
-**Branch:** `chore/project-quality`
+**Branch:** `chore/project-quality` (merged to `main`)
 
-- [ ] Prettier and format scripts
-- [ ] GitHub Actions quality workflow
-- [ ] Pull request template
-- [ ] Project roadmap (`docs/ROADMAP.md`)
+- [x] Prettier and format scripts
+- [x] GitHub Actions quality workflow
+- [x] Pull request template
+- [x] Project roadmap (`docs/ROADMAP.md`)
 
-**Acceptance:** CI runs format, lint, typecheck, and build on pushes and pull requests to `develop` and `main`. Automated test execution in CI is planned for Phase 5.
+**Acceptance:** CI runs format, lint, typecheck, and build on pushes and pull requests to `develop` and `main`. Automated test execution in CI is planned for Phase 2.1 and Phase 5.
 
-### Phase 2 — Advisor core
+### Phase 2 — Advisor data foundation
 
-**Status:** Planned
+**Status:** Complete
 
-**Branch:** `feature/advisor-core`
+**Branch:** `feature/advisor-data-foundation` (targets `develop`)
 
-- [ ] Advisor domain entities
-- [ ] Presence and channel-availability rules
-- [ ] Application use cases
-- [ ] `AdvisorGateway` port
-- [ ] Domain errors
-- [ ] Pure mappers and selectors
-- [ ] JSDoc on exported contracts
-- [ ] Unit tests
+- [x] Advisor domain entities and value objects (integer cents, channel support)
+- [x] Availability snapshot invariants (offline → both channels unavailable)
+- [x] Application ports (`AdvisorRepository`, `AvailabilityProvider`, `Clock`)
+- [x] `createGetAdvisorDirectory` use case and directory DTO
+- [x] Read-only SQLite repository and committed `data/advisors.sqlite`
+- [x] Seed script (`pnpm db:seed`) from `data/advisors.seed.json` (12 advisors aligned with UI roster)
+- [x] Deterministic 30-second bucket availability (no `Math.random`, no DB writes)
+- [x] Server composition root and `GET /api/advisors` with Zod response validation
+- [x] JSDoc on factories, ports, use case, repository, and deterministic provider
 
-**Acceptance:** Domain rules enforced in core layers; no React or HTTP imports in domain/application.
+**Acceptance:** `GET /api/advisors` returns validated JSON from read-only SQLite; domain and application stay free of React, Next.js, Zod, and SQLite imports. Presentation still uses fixtures.
 
-### Phase 3 — SQLite BFF
+### Phase 2.1 — Data foundation testing
 
-**Status:** Planned
+**Status:** Next
 
-**Branch:** `feature/sqlite-bff`
+**Branch:** TBD (follows merge of `feature/advisor-data-foundation`)
 
-- [ ] SQLite schema
-- [ ] Seed containing 12 advisors
-- [ ] Availability snapshots
-- [ ] Read-only SQLite gateway adapter
-- [ ] `GET /api/advisors`
-- [ ] `GET /api/advisors/:id/availability`
-- [ ] HTTP validation and error mapping
-- [ ] Integration tests
+- [ ] Vitest and `test` / `test:ci` scripts
+- [ ] Domain unit tests (entities, money, availability invariants)
+- [ ] Zod schema tests for the public BFF contract
+- [ ] Route Handler integration tests against seeded SQLite
+- [ ] Optional: extend Quality Checks workflow with `pnpm test:ci`
 
-**Acceptance:** Routes return validated responses from committed SQLite; errors map to consistent HTTP statuses.
+**Acceptance:** Critical domain and BFF paths covered; tests run locally and in CI without flaking on 30-second buckets (inject clock / fixed time).
+
+**Deferred from original Phase 3 plan:** `GET /api/advisors/:id/availability` — not required while the directory endpoint returns full channel state per advisor.
 
 ### Phase 4 — Client integration
 
@@ -232,14 +232,20 @@ Features target `develop`. Releases merge to `main` and back to `develop`.
 
 ## API plan
 
-Planned Route Handlers (exact DTO fields will be documented with implementation):
+| Method | Path            | Status  | Responsibility                                                                  |
+| ------ | --------------- | ------- | ------------------------------------------------------------------------------- |
+| GET    | `/api/advisors` | Shipped | Full directory: identity, rate in cents, presence, call/chat availability, meta |
 
-| Method | Path                             | Responsibility                                |
-| ------ | -------------------------------- | --------------------------------------------- |
-| GET    | `/api/advisors`                  | List advisors with display-oriented fields    |
-| GET    | `/api/advisors/:id/availability` | Channel availability snapshot for one advisor |
+Public response shape (validated with Zod before send):
 
-Response shapes will be validated with Zod at the HTTP boundary. See future API documentation in the repository when Phase 3 lands.
+- `data[]`: `id`, `name`, `avatarUrl`, `ratePerMinuteCents`, `presence`, `channels.call`, `channels.chat`
+- `meta`: `generatedAt` (ISO), `refreshIntervalMs` (`30000`)
+
+Stable error body: `{ error: { code, message } }` (e.g. `ADVISOR_DIRECTORY_UNAVAILABLE` on unexpected failures).
+
+| Method | Path                             | Status   | Responsibility                                                  |
+| ------ | -------------------------------- | -------- | --------------------------------------------------------------- |
+| GET    | `/api/advisors/:id/availability` | Deferred | Single-advisor snapshot if a slimmer client API is needed later |
 
 ## Testing strategy
 
