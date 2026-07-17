@@ -1,0 +1,304 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-heading: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-header: var(--header);
+  --color-header-foreground: var(--header-foreground);
+  --color-header-muted: var(--header-muted);
+  --color-ink: var(--ink);
+  --color-muted-ink: var(--muted-ink);
+  --color-teal: var(--teal);
+  --color-teal-deep: var(--teal-deep);
+  --color-teal-bright: var(--teal-bright);
+  --color-teal-soft: var(--teal-soft);
+  --color-hairline: var(--hairline);
+  --color-disabled-surface: var(--disabled-surface);
+  --color-disabled-ink: var(--disabled-ink);
+  --color-presence-online: var(--presence-online);
+  --color-presence-offline: var(--presence-offline);
+  --color-skeleton: var(--skeleton);
+  --color-skeleton-highlight: var(--skeleton-highlight);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* Light theme — approved cool canvas / white roster / dark header / teal actions */
+:root {
+  color-scheme: light;
+
+  --canvas: #f4f7f7;
+  --surface: #ffffff;
+  --header: #0b1718;
+  --header-foreground: #eef5f4;
+  --header-muted: #8fa6a4;
+  --ink: #0f1f20;
+  --muted-ink: #667576;
+  --teal: #12a89d;
+  --teal-deep: #0e8b82;
+  --teal-bright: #2dd4bf;
+  --teal-soft: #e4f7f4;
+  --hairline: #dce5e4;
+  --disabled-surface: #e9eeee;
+  --disabled-ink: #8b9898;
+  --presence-online: #12a89d;
+  --presence-offline: #8b9898;
+  --skeleton: #e9eeee;
+  --skeleton-highlight: #f4f7f7;
+
+  --background: var(--canvas);
+  --foreground: var(--ink);
+  --card: var(--surface);
+  --card-foreground: var(--ink);
+  --popover: var(--surface);
+  --popover-foreground: var(--ink);
+  --primary: var(--teal);
+  --primary-foreground: #ffffff;
+  --secondary: var(--teal-soft);
+  --secondary-foreground: var(--teal-deep);
+  --muted: var(--teal-soft);
+  --muted-foreground: var(--muted-ink);
+  --accent: var(--teal-soft);
+  --accent-foreground: var(--teal-deep);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: var(--hairline);
+  --input: var(--hairline);
+  --ring: var(--teal);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --radius: 0.625rem;
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
+}
+
+/*
+ * Dark theme — next-themes `.dark` class is the single controller.
+ * Do not add a prefers-color-scheme override that fights class-based theming.
+ */
+.dark {
+  color-scheme: dark;
+
+  --canvas: #071112;
+  --surface: #101c1d;
+  --header: #030808;
+  --header-foreground: #eef5f4;
+  --header-muted: #8fa6a4;
+  --ink: #eef5f4;
+  --muted-ink: #9bb0ae;
+  --teal: #2dd4bf;
+  --teal-deep: #5eead4;
+  --teal-bright: #5eead4;
+  --teal-soft: #143433;
+  --hairline: #243536;
+  --disabled-surface: #1a2829;
+  --disabled-ink: #6f8281;
+  --presence-online: #2dd4bf;
+  --presence-offline: #8fa6a4;
+  --skeleton: #1a2829;
+  --skeleton-highlight: #243536;
+
+  --background: var(--canvas);
+  --foreground: var(--ink);
+  --card: var(--surface);
+  --card-foreground: var(--ink);
+  --popover: var(--surface);
+  --popover-foreground: var(--ink);
+  --primary: var(--teal);
+  --primary-foreground: #042f2e;
+  --secondary: var(--teal-soft);
+  --secondary-foreground: var(--teal-deep);
+  --muted: var(--teal-soft);
+  --muted-foreground: var(--muted-ink);
+  --accent: var(--teal-soft);
+  --accent-foreground: var(--teal-deep);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: var(--hairline);
+  --input: var(--hairline);
+  --ring: var(--teal);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --sidebar: var(--surface);
+  --sidebar-foreground: var(--ink);
+  --sidebar-primary: var(--teal);
+  --sidebar-primary-foreground: #042f2e;
+  --sidebar-accent: var(--teal-soft);
+  --sidebar-accent-foreground: var(--teal-deep);
+  --sidebar-border: var(--hairline);
+  --sidebar-ring: var(--teal);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply bg-canvas text-ink;
+  }
+
+  html {
+    @apply font-sans;
+  }
+}
+
+@layer utilities {
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Shared roster row: mobile stacks; desktop keeps precise columns */
+  .advisor-row {
+    display: grid;
+    align-items: start;
+    gap: 0.75rem 1rem;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "avatar name rate"
+      "avatar status status"
+      "actions actions actions";
+  }
+
+  .advisor-row__avatar {
+    grid-area: avatar;
+  }
+
+  .advisor-row__name {
+    grid-area: name;
+  }
+
+  .advisor-row__status {
+    grid-area: status;
+  }
+
+  .advisor-row__rate {
+    grid-area: rate;
+    justify-self: end;
+    text-align: right;
+  }
+
+  .advisor-row__actions {
+    grid-area: actions;
+  }
+
+  @media (min-width: 768px) {
+    .advisor-row {
+      align-items: center;
+      gap: 0.25rem 1.5rem;
+      grid-template-columns: auto minmax(0, 1fr) auto auto;
+      grid-template-rows: auto auto;
+      grid-template-areas:
+        "avatar name   rate actions"
+        "avatar status rate actions";
+    }
+
+    .advisor-row__rate {
+      align-self: center;
+    }
+  }
+
+  @keyframes advisor-shimmer {
+    0% {
+      background-position: -200% 0;
+    }
+    100% {
+      background-position: 200% 0;
+    }
+  }
+
+  .skeleton-shimmer {
+    background: linear-gradient(
+      90deg,
+      var(--skeleton) 25%,
+      var(--skeleton-highlight) 37%,
+      var(--skeleton) 63%
+    );
+    background-size: 200% 100%;
+    animation: advisor-shimmer 1.6s ease-in-out infinite;
+  }
+
+  @keyframes advisor-ping {
+    0% {
+      transform: scale(1);
+      opacity: 0.55;
+    }
+    70%,
+    100% {
+      transform: scale(2.4);
+      opacity: 0;
+    }
+  }
+
+  .live-ping {
+    animation: advisor-ping 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+  }
+
+  .refresh-spin {
+    animation: spin 1s linear infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-shimmer,
+  .live-ping,
+  .refresh-spin {
+    animation: none;
+  }
+}
