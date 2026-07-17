@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# sqlite runtime sidecars (committed database is data/advisors.sqlite)
+*.sqlite-wal
+*.sqlite-shm
+*.db-wal
+*.db-shm

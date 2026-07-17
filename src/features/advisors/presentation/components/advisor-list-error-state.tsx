@@ -12,9 +12,11 @@ export function AdvisorListErrorState({ onRetry }: AdvisorListErrorStateProps) {
       <span className="bg-canvas text-muted-ink ring-hairline flex size-12 items-center justify-center rounded-full ring-1">
         <AlertTriangle className="size-5" aria-hidden="true" />
       </span>
-      <p className="text-ink text-base font-semibold">We couldn&apos;t load advisor availability</p>
+      <p role="alert" className="text-ink text-base font-semibold">
+        Advisor availability is temporarily unavailable
+      </p>
       <p className="text-muted-ink max-w-xs text-sm">
-        Something went wrong on our end. Please try again in a moment.
+        Please try again in a moment. Your connection and filters are unchanged.
       </p>
       {onRetry ? (
         <button

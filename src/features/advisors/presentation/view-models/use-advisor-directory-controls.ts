@@ -7,8 +7,7 @@ import { filterAdvisorDirectory } from "./filter-advisor-directory"
 
 /**
  * Local UI state for directory search and presence filters.
- * Does not fetch or simulate server state — fixtures (or a later query layer)
- * supply the advisor list.
+ * Operates on display-ready advisor cards supplied by the directory ViewModel.
  */
 export function useAdvisorDirectoryControls(advisors: AdvisorCardViewProps[]) {
   const [searchQuery, setSearchQuery] = useState("")

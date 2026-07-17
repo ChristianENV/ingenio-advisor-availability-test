@@ -14,8 +14,24 @@ const INITIAL_TONES = [
   "bg-[#3b1717] text-[#fda4af]",
 ] as const
 
+function advisorIdToToneIndex(advisorId: string): number {
+  const parsed = Number.parseInt(advisorId, 10)
+
+  if (!Number.isNaN(parsed)) {
+    return Math.abs(parsed)
+  }
+
+  let hash = 0
+
+  for (let index = 0; index < advisorId.length; index += 1) {
+    hash = (hash + advisorId.charCodeAt(index)) % INITIAL_TONES.length
+  }
+
+  return hash
+}
+
 type AdvisorAvatarProps = {
-  advisorId: number
+  advisorId: string
   name: string
   avatar: AdvisorAvatarView
   presence: AdvisorPresenceView
@@ -26,7 +42,7 @@ type AdvisorAvatarProps = {
  * Presence is labeled in text so it is not color-only.
  */
 export function AdvisorAvatar({ advisorId, name, avatar, presence }: AdvisorAvatarProps) {
-  const tone = INITIAL_TONES[advisorId % INITIAL_TONES.length]
+  const tone = INITIAL_TONES[advisorIdToToneIndex(advisorId) % INITIAL_TONES.length]
   const isOnline = presence === "online"
 
   return (

@@ -3,25 +3,42 @@ import { Activity, RefreshCw } from "lucide-react"
 import { ThemeToggle } from "@/components/theme-toggle"
 import { cn } from "@/lib/utils"
 
+import type { AdvisorLiveConnectionStatus } from "../types/advisor-view"
+
 type LiveStatusHeaderProps = {
   label?: string
   title?: string
   description?: string
-  isLive?: boolean
+  connectionStatus?: AdvisorLiveConnectionStatus
   refreshIntervalLabel?: string
-  lastUpdatedLabel?: string
+  generatedAt?: string
   isRefreshing?: boolean
+}
+
+const CONNECTION_COPY: Record<
+  AdvisorLiveConnectionStatus,
+  { badge: string; isLive: boolean; detail: string }
+> = {
+  live: { badge: "Live", isLive: true, detail: "Updated just now" },
+  updating: { badge: "Updating…", isLive: true, detail: "Updating availability…" },
+  delayed: { badge: "Update delayed", isLive: true, detail: "Showing the latest available update" },
+  connecting: { badge: "Connecting…", isLive: false, detail: "Connecting to advisor network" },
+  unavailable: { badge: "Unavailable", isLive: false, detail: "Advisor availability unavailable" },
 }
 
 export function LiveStatusHeader({
   label = "LIVE ADVISOR NETWORK",
   title = "Advisor availability",
   description = "See who is available and connect instantly by call or chat.",
-  isLive = true,
+  connectionStatus = "live",
   refreshIntervalLabel = "Refreshes every 30 seconds",
-  lastUpdatedLabel = "Updated just now",
+  generatedAt,
   isRefreshing = false,
 }: LiveStatusHeaderProps) {
+  const connection = CONNECTION_COPY[connectionStatus]
+  const showRefreshingDetail = isRefreshing && connectionStatus === "live"
+  const detailText = showRefreshingDetail ? "Updating availability…" : connection.detail
+
   return (
     <section
       aria-label="Network status"
@@ -51,7 +68,7 @@ export function LiveStatusHeader({
 
         <div className="flex min-w-0 flex-col items-start gap-3 md:items-end">
           <div className="inline-flex max-w-full flex-wrap items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5">
-            {isLive ? (
+            {connection.isLive ? (
               <span className="relative flex size-2.5 shrink-0">
                 <span className="live-ping bg-teal-bright absolute inline-flex size-full rounded-full" />
                 <span className="bg-teal-bright relative inline-flex size-2.5 rounded-full" />
@@ -59,9 +76,7 @@ export function LiveStatusHeader({
             ) : (
               <span className="bg-header-muted size-2.5 shrink-0 rounded-full" />
             )}
-            <span className="text-header-foreground text-xs font-semibold">
-              {isLive ? "Live" : "Offline"}
-            </span>
+            <span className="text-header-foreground text-xs font-semibold">{connection.badge}</span>
             <span aria-hidden="true" className="text-white/20">
               |
             </span>
@@ -72,7 +87,11 @@ export function LiveStatusHeader({
               className={cn("size-3.5 shrink-0", isRefreshing && "refresh-spin")}
               aria-hidden="true"
             />
-            <span>{isRefreshing ? "Updating availability" : lastUpdatedLabel}</span>
+            {generatedAt && connectionStatus === "live" && !showRefreshingDetail ? (
+              <time dateTime={generatedAt}>Updated just now</time>
+            ) : (
+              <span>{detailText}</span>
+            )}
           </div>
         </div>
       </div>
